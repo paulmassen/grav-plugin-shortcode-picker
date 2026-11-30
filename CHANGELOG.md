@@ -7,6 +7,8 @@
 2. [](#improved)
     * The settings form lists the registered shortcodes through an allowlisted `data-options@` provider.
     * On Grav versions with the dynamic-provider allowlist, the provider is registered with `Blueprint::addAllowedDynamicCallable()`.
+    * Font sizes and spacing in the modal are now in `rem`, so the modal follows the admin's Font Size preference (suggested in the GPM review).
+    * The modal footer is sticky, so the Insert and Cancel buttons stay in view on short screens (suggested in the GPM review).
 
 # v1.0.1
 ## 11/23/2026

@@ -33,24 +33,28 @@ const DEFAULT_LABELS = {
 };
 
 // Shared styling; colors follow the Admin Next theme (light and dark).
-const FIELD = 'width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--border, #d4d4d8);border-radius:8px;background:var(--background, transparent);color:inherit;font:inherit;font-size:14px;';
-const MONO = 'font-family:ui-monospace,monospace;font-size:13px;';
-const LABEL = 'display:flex;flex-direction:column;gap:8px;font-size:14px;';
+// Sizes are in rem so the modal follows the admin's Font Size preference,
+// which scales the root font size. Only 1px borders stay in pixels.
+const FIELD = 'width:100%;box-sizing:border-box;padding:0.5rem 0.75rem;border:1px solid var(--border, #d4d4d8);border-radius:0.5rem;background:var(--background, transparent);color:inherit;font:inherit;font-size:0.875rem;';
+const MONO = 'font-family:ui-monospace,monospace;font-size:0.8125rem;';
+const LABEL = 'display:flex;flex-direction:column;gap:0.5rem;font-size:0.875rem;';
 const HEADING = 'font-weight:500;';
-const NOTE = 'margin:0;font-size:13px;line-height:1.5;color:var(--muted-foreground, #71717a);';
-const BUTTON = 'padding:0 14px;height:36px;border-radius:8px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;';
+const NOTE = 'margin:0;font-size:0.8125rem;line-height:1.5;color:var(--muted-foreground, #71717a);';
+const BUTTON = 'padding:0 0.875rem;height:2.25rem;border-radius:0.5rem;font:inherit;font-size:0.875rem;font-weight:500;cursor:pointer;';
 
 // Two columns (list | preview) when the modal is wide enough, one otherwise.
 const STYLESHEET = `
 ${TAG} [hidden] { display:none !important; }
-${TAG} .sp-body { display:flex; flex-direction:column; gap:20px; padding:20px 24px 24px; min-width:320px; }
-${TAG} .sp-body.has-previews { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:24px; align-items:start; }
-${TAG} .sp-column { display:flex; flex-direction:column; gap:20px; min-width:0; }
-${TAG} .sp-figure { margin:0; display:flex; align-items:center; justify-content:center; min-height:160px; max-height:320px; overflow:hidden; border:1px solid var(--border, #e4e4e7); border-radius:8px; background:var(--muted, #f4f4f5); }
-${TAG} .sp-figure img { display:block; max-width:100%; max-height:320px; object-fit:contain; }
-${TAG} .sp-figure.is-empty { min-height:120px; }
-${TAG} .sp-list option { padding:2px 6px; border-radius:4px; }
-@media (max-width: 640px) {
+${TAG} .sp-body { display:flex; flex-direction:column; gap:1.25rem; padding:1.25rem 1.5rem 1.5rem; min-width:20rem; }
+${TAG} .sp-body.has-previews { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:1.5rem; align-items:start; }
+${TAG} .sp-column { display:flex; flex-direction:column; gap:1.25rem; min-width:0; }
+${TAG} .sp-figure { margin:0; display:flex; align-items:center; justify-content:center; min-height:10rem; max-height:20rem; overflow:hidden; border:1px solid var(--border, #e4e4e7); border-radius:0.5rem; background:var(--muted, #f4f4f5); }
+${TAG} .sp-figure img { display:block; max-width:100%; max-height:20rem; object-fit:contain; }
+${TAG} .sp-figure.is-empty { min-height:7.5rem; }
+/* Sticky footer: the modal body scrolls on short screens, the buttons stay in view. */
+${TAG} .sp-actions { position:sticky; bottom:0; z-index:1; display:flex; justify-content:flex-end; gap:0.5rem; padding:1rem 1.5rem; border-top:1px solid var(--border, #e4e4e7); background:var(--card, var(--background, #fff)); }
+${TAG} .sp-list option { padding:0.125rem 0.375rem; border-radius:0.25rem; }
+@media (max-width: 40em) {
 	${TAG} .sp-body.has-previews { display:flex; }
 }
 `;
@@ -127,11 +131,11 @@ if (!customElements.get(TAG)) {
 				size: hasPreviews ? 12 : 10,
 				className: 'sp-list',
 				'aria-label': labels.list,
-				style: FIELD + MONO + 'padding:6px;line-height:1.6;',
+				style: FIELD + MONO + 'padding:0.375rem;line-height:1.6;',
 			});
 			const empty = el('p', { text: labels.empty, hidden: true, role: 'status', style: NOTE });
 			const paired = el('input', { type: 'checkbox', checked: true });
-			const pairedLabel = el('label', { style: 'display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer;' }, [
+			const pairedLabel = el('label', { style: 'display:flex;gap:0.625rem;align-items:center;font-size:0.875rem;cursor:pointer;' }, [
 				paired,
 				el('span', { text: labels.paired }),
 			]);
@@ -148,15 +152,15 @@ if (!customElements.get(TAG)) {
 			const exampleNote = el('p', { text: labels.example, hidden: true, style: NOTE });
 			const code = el('code', {
 				'aria-live': 'polite',
-				style: MONO + 'display:block;padding:10px 12px;border-radius:8px;background:var(--muted, #f4f4f5);white-space:pre-wrap;word-break:break-word;min-height:1.5em;max-height:160px;overflow:auto;',
+				style: MONO + 'display:block;padding:0.625rem 0.75rem;border-radius:0.5rem;background:var(--muted, #f4f4f5);white-space:pre-wrap;word-break:break-word;min-height:1.5em;max-height:10rem;overflow:auto;',
 			});
 
 			// Visual preview: image, description. Only built when the site has
 			// at least one preview configured.
 			const image = el('img', { alt: labels.previewAlt, loading: 'lazy', decoding: 'async' });
-			const noPreview = el('p', { text: labels.noPreview, style: NOTE + 'padding:16px;text-align:center;' });
+			const noPreview = el('p', { text: labels.noPreview, style: NOTE + 'padding:1rem;text-align:center;' });
 			const figure = el('figure', { className: 'sp-figure' });
-			const description = el('p', { hidden: true, style: 'margin:0;font-size:14px;line-height:1.5;white-space:pre-line;' });
+			const description = el('p', { hidden: true, style: 'margin:0;font-size:0.875rem;line-height:1.5;white-space:pre-line;' });
 			image.addEventListener('error', () => {
 				image.removeAttribute('src');
 				figure.replaceChildren(noPreview);
@@ -271,10 +275,10 @@ if (!customElements.get(TAG)) {
 				exampleNote,
 				code,
 			]);
-			const listGroup = el('div', { style: 'display:flex;flex-direction:column;gap:8px;' }, [search, list, empty]);
+			const listGroup = el('div', { style: 'display:flex;flex-direction:column;gap:0.5rem;' }, [search, list, empty]);
 
 			// Admin2 gives custom modal components no inner padding. Body and
-			// footer reproduce the spacing of its built-in modals (24px sides,
+			// footer reproduce the spacing of its built-in modals (1.5rem sides,
 			// footer separated by a border).
 			const body = hasPreviews
 				? el('div', { className: 'sp-body has-previews' }, [
@@ -290,7 +294,7 @@ if (!customElements.get(TAG)) {
 				])
 				: el('div', { className: 'sp-body' }, [listGroup, pairedLabel, paramsGroup, codeGroup]);
 
-			const actions = el('div', { style: 'display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border, #e4e4e7);' }, [cancel, insert]);
+			const actions = el('div', { className: 'sp-actions' }, [cancel, insert]);
 			this.style.display = 'block';
 			this.replaceChildren(el('style', { text: STYLESHEET }), body, actions);
 
